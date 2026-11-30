@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In | WP3 - Web Programming</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-body">
+  <div class="login-wrapper">
+    <div class="login-header-box">
+      <h1>WP3 Portal</h1>
+      <p style="font-size: 0.85rem; color: #e0f2fe; margin-top: 4px;">Web-Programming</p>
+    </div>
+
+    <div class="login-form-card">
+      <!-- Switch Tabs -->
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active">Log In</button>
+        <button type="button" id="tabRegister" class="auth-tab">Register</button>
+      </div>
+
+      <div id="formAlert" class="form-alert"></div>
+      <div id="formSuccess" class="form-success"></div>
+
+      <!-- 1. LOGIN FORM (ID removed, Email + Password) -->
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email:</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+          <small class="error-msg" id="loginEmailError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password:</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+          <small class="error-msg" id="loginPassError"></small>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn-primary">Log In</button>
+      </form>
+
+      <!-- 2. REGISTER FORM (Name + Email + Password -> sends SMTP OTP) -->
+      <form id="registerForm" style="display: none;" novalidate>
+        <div class="form-group">
+          <label for="regName">Name:</label>
+          <input type="text" id="regName" placeholder="Enter your full name" autocomplete="name" />
+          <small class="error-msg" id="regNameError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">Email:</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email" />
+          <small class="error-msg" id="regEmailError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Password:</label>
+          <input type="password" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password" />
+          <small class="error-msg" id="regPassError"></small>
+        </div>
+
+        <button type="submit" id="regBtn" class="btn-primary">Send Verification OTP</button>
+      </form>
+
+      <!-- 3. OTP VERIFICATION FORM (Shown after Register sends email) -->
+      <form id="otpForm" style="display: none;" novalidate>
+        <p id="otpInfo" style="color: #93c5fd; font-size: 0.9rem; margin-bottom: 14px;"></p>
+        <div class="form-group">
+          <label for="otpInput">6-Digit OTP:</label>
+          <input type="text" id="otpInput" maxlength="6" placeholder="Enter 6-digit code" />
+          <small class="error-msg" id="otpError"></small>
+        </div>
+
+        <button type="submit" id="otpBtn" class="btn-primary">Verify &amp; Create Account</button>
+        <button type="button" id="backToRegBtn" class="btn-link">Back to Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
