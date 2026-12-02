@@ -13,17 +13,15 @@ if (file_exists(__DIR__ . '/config.php')) {
 }
 
 if (!defined('SMTP_HOST')) define('SMTP_HOST', 'smtp.gmail.com');
-if (!defined('SMTP_PORT')) define('SMTP_PORT', 465);
+if (!defined('SMTP_PORT')) define('SMTP_PORT', 587);
 if (!defined('SMTP_USER')) define('SMTP_USER', 'your_email@gmail.com');
 if (!defined('SMTP_PASS')) define('SMTP_PASS', 'xxxx xxxx xxxx xxxx');
 
-$conn = new mysqli($dbHost, $dbUser, $dbPass);
+$conn = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
 if ($conn->connect_error) {
     die('Database connection failed: ' . $conn->connect_error);
 }
-
-$conn->query("CREATE DATABASE IF NOT EXISTS `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-$conn->select_db($dbName);
+$conn->set_charset('utf8mb4');
 
 $conn->query("
     CREATE TABLE IF NOT EXISTS users (
@@ -126,7 +124,7 @@ function sendSmtpEmail($toEmail, $subject, $body, &$errorMsg) {
         ]
     ]);
 
-    $socket = @stream_socket_client("ssl://$host:$port", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
+    $socket = @stream_socket_client("tcp://$host:$port", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $context);
     if (!$socket) {
         $errorMsg = "SMTP connection failed: $errstr";
         return false;
@@ -141,6 +139,26 @@ function sendSmtpEmail($toEmail, $subject, $body, &$errorMsg) {
     fputs($socket, "EHLO localhost\r\n");
     if (substr(readSmtp($socket), 0, 3) !== '250') {
         $errorMsg = 'SMTP EHLO failed.';
+        fclose($socket);
+        return false;
+    }
+
+    fputs($socket, "STARTTLS\r\n");
+    if (substr(readSmtp($socket), 0, 3) !== '220') {
+        $errorMsg = 'SMTP STARTTLS failed.';
+        fclose($socket);
+        return false;
+    }
+
+    if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+        $errorMsg = 'TLS encryption failed.';
+        fclose($socket);
+        return false;
+    }
+
+    fputs($socket, "EHLO localhost\r\n");
+    if (substr(readSmtp($socket), 0, 3) !== '250') {
+        $errorMsg = 'SMTP EHLO after TLS failed.';
         fclose($socket);
         return false;
     }
